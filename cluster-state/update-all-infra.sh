@@ -10,6 +10,7 @@ helm repo add grafana https://grafana-community.github.io/helm-charts > /dev/nul
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts > /dev/null
 helm repo add kubescape https://kubescape.github.io/helm-charts/ > /dev/null
 helm repo add headlamp https://kubernetes-sigs.github.io/headlamp/ > /dev/null
+helm repo add nfs-subdir-external-provisioner https://kubernetes-sigs.github.io/nfs-subdir-external-provisioner/ > /dev/null
 helm repo update > /dev/null
 
 echo "Updating infra components"
@@ -107,6 +108,15 @@ kubectl create namespace kubescape --dry-run=client -o yaml | sed '/name: kubesc
 
 echo " - Updating headlamp"
 helm template headlamp headlamp/headlamp --namespace kube-system --include-crds -f headlamp-values.yaml --output-dir $infraDir
+
+
+echo " - Updating NFS storage"
+helm template nfs-provisioner nfs-subdir-external-provisioner/nfs-subdir-external-provisioner \
+  --set nfs.server=192.168.86.36 \
+  --set nfs.path=/srv/k8s-nfs \
+  --set storageClass.name=nfs-client \
+  --set storageClass.defaultClass=false \
+  --output-dir $infraDir
 
 
 for folder in "."/*; do

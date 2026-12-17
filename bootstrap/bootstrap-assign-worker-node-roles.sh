@@ -29,15 +29,24 @@ for node in $nodes; do
   kubectl label node $node node-role.kubernetes.io/worker=
 done
 
-echo " - Assigning state role to first node..."
-first_node=$(echo "$nodes" | head -n 1)
-kubectl label node $first_node node-role.kubernetes.io/state=
+#echo " - Assigning state role to first node..."
+#first_node=$(echo "$nodes" | head -n 1)
+#kubectl label node $first_node node-role.kubernetes.io/state=
 
+echo " - Assigning game role to all game nodes..."
 nodes=$(kubectl get nodes -o name | grep game | cut -d/ -f2)
 for node in $nodes; do
   echo "    - $node"
-  kubectl label node $node node-role.kubernetes.io/game=
+  kubectl label node $node node-role.kubernetes.io/game= --overwrite
 done
+
+echo " - Assigning minecraft type to first node..."
+first_node=$(echo "$nodes" | head -n 1)
+kubectl label node $first_node node-role.kubernetes.io/game=minecraft --overwrite
+
+echo " - Assigning hytale type to first node..."
+second_node=$(echo "$nodes" | head -n 2)
+kubectl label node $second_node node-role.kubernetes.io/game=hytale --overwrite
 
 kubectl get nodes --no-headers
 echo " - Worker, state and game roles assigned."
